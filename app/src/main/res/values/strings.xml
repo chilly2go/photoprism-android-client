@@ -460,6 +460,8 @@
     <string name="people_overview_merge">Merge</string>
     <string name="people_overview_who_is_this">Who is this?</string>
     <string name="people_overview_library_wide_hint">Names are shared by everyone using the library.</string>
+    <string name="people_overview_name_existing_person">Assigns the existing person “%1$s”</string>
+    <string name="people_overview_name_new_person">Creates a new person with this name</string>
     <string name="people_overview_named_as">Named %1$s</string>
     <string name="people_overview_renamed_to">Renamed to %1$s</string>
     <string name="people_overview_merged_into">Merged into %1$s</string>

@@ -3,7 +3,6 @@ package ua.com.radiokot.photoprism.features.people.view
 import android.app.Dialog
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
-import android.widget.ArrayAdapter
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -51,12 +50,10 @@ class NameFaceDialogFragment : DialogFragment() {
             view.imageView.isVisible = false
         }
 
-        view.nameEditText.setAdapter(
-            ArrayAdapter(
-                requireContext(),
-                android.R.layout.simple_dropdown_item_1line,
-                suggestions.filter { it != initialName },
-            )
+        val nameSuggestions = NameSuggestionsView(
+            binding = view,
+            knownNames = suggestions,
+            initialName = initialName,
         )
 
         if (initialName != null && savedInstanceState == null) {
@@ -64,6 +61,7 @@ class NameFaceDialogFragment : DialogFragment() {
             view.nameEditText.setSelection(initialName.length)
         }
         view.showPhotosButton.isVisible = isForCluster
+        nameSuggestions.update()
 
         fun deliver(action: String) {
             setFragmentResult(
@@ -72,7 +70,7 @@ class NameFaceDialogFragment : DialogFragment() {
                     RESULT_ACTION to action,
                     RESULT_FACE_ID to faceId,
                     RESULT_MARKER_UID to markerUid,
-                    RESULT_NAME to view.nameEditText.text?.toString()?.trim(),
+                    RESULT_NAME to nameSuggestions.resultName,
                 )
             )
         }
