@@ -457,6 +457,8 @@
     <string name="people_overview_merge">Zusammenführen</string>
     <string name="people_overview_who_is_this">Wer ist das?</string>
     <string name="people_overview_library_wide_hint">Namen gelten für alle, die die Bibliothek nutzen.</string>
+    <string name="people_overview_name_existing_person">Ordnet die vorhandene Person „%1$s“ zu</string>
+    <string name="people_overview_name_new_person">Legt eine neue Person mit diesem Namen an</string>
     <string name="people_overview_named_as">Als %1$s benannt</string>
     <string name="people_overview_renamed_to">In %1$s umbenannt</string>
     <string name="people_overview_merged_into">Mit %1$s zusammengeführt</string>

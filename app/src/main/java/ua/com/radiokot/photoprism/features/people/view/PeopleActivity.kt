@@ -5,7 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.AttributeSet
 import android.view.Menu
-import android.widget.ArrayAdapter
+import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
@@ -357,26 +357,28 @@ class PeopleActivity : BaseActivity() {
         with(dialogView.nameEditText) {
             setText(person.name)
             setSelection(text?.length ?: 0)
-            setAdapter(
-                ArrayAdapter(
-                    context,
-                    android.R.layout.simple_dropdown_item_1line,
-                    nameSuggestions.filter { it != person.name },
-                )
-            )
         }
+        val suggestionsView = NameSuggestionsView(
+            binding = dialogView,
+            knownNames = nameSuggestions,
+            initialName = person.name,
+        )
+        suggestionsView.update()
 
         MaterialAlertDialogBuilder(this)
+            .withSmallVerticalInsets()
             .setTitle(R.string.people_overview_rename)
             .setView(dialogView.root)
             .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.onRenameSubmitted(
                     person = person,
-                    newName = dialogView.nameEditText.text?.toString() ?: "",
+                    newName = suggestionsView.resultName,
                 )
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .window
+            ?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }
 
     private fun confirmMerge(event: PeopleViewModel.Event.ConfirmMerge) {
