@@ -2,9 +2,12 @@ package ua.com.radiokot.photoprism.features.people.view
 
 import android.app.Dialog
 import android.os.Bundle
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
@@ -46,6 +49,13 @@ class NameFaceDialogFragment : DialogFragment() {
                 ?.centerCrop()
                 ?.transform(ImageTransformations.circle)
                 ?.into(view.imageView)
+
+            // While typing, the face has been seen already: give its space
+            // to the name suggestions, which the keyboard would cover otherwise.
+            ViewCompat.setOnApplyWindowInsetsListener(view.root) { _, insets ->
+                view.imageView.isVisible = !insets.isVisible(WindowInsetsCompat.Type.ime())
+                insets
+            }
         } else {
             view.imageView.isVisible = false
         }
@@ -81,6 +91,7 @@ class NameFaceDialogFragment : DialogFragment() {
         }
 
         val dialog = MaterialAlertDialogBuilder(requireContext())
+            .withSmallVerticalInsets()
             .setTitle(R.string.people_overview_who_is_this)
             .setView(view.root)
             .setPositiveButton(R.string.save) { _, _ ->
@@ -97,6 +108,9 @@ class NameFaceDialogFragment : DialogFragment() {
                 deliver(ACTION_CANCEL)
             }
             .create()
+
+        // Shrink with the keyboard so the suggestions under the field stay visible.
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         dialog.setOnShowListener {
             val saveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)

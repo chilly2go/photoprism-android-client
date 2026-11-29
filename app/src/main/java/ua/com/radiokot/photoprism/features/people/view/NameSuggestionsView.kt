@@ -3,6 +3,7 @@ package ua.com.radiokot.photoprism.features.people.view
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import ua.com.radiokot.photoprism.R
 import ua.com.radiokot.photoprism.databinding.DialogNameFaceBinding
 
@@ -73,15 +74,30 @@ class NameSuggestionsView(
         }
         binding.suggestionsChipGroup.isVisible = shownNames.isNotEmpty()
 
-        binding.nameStatusTextView.isVisible = typed.isNotEmpty() && typed != initialName
-        binding.nameStatusTextView.text =
-            if (match != null)
-                context.getString(R.string.people_overview_name_existing_person, match)
-            else
-                context.getString(R.string.people_overview_name_new_person)
+        binding.nameTextInput.helperText =
+            when {
+                typed.isEmpty() || typed == initialName ->
+                    null
+
+                match != null ->
+                    context.getString(R.string.people_overview_name_existing_person, match)
+
+                else ->
+                    context.getString(R.string.people_overview_name_new_person)
+            }
     }
 
     private companion object {
         private const val MAX_SHOWN = 6
     }
+}
+
+/**
+ * The default 80dp above and below the dialog leave too little room
+ * for the name suggestions once the keyboard is shown.
+ */
+fun MaterialAlertDialogBuilder.withSmallVerticalInsets(): MaterialAlertDialogBuilder = apply {
+    val inset = (16 * context.resources.displayMetrics.density).toInt()
+    setBackgroundInsetTop(inset)
+    setBackgroundInsetBottom(inset)
 }
