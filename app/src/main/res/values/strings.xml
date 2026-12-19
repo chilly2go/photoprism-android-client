@@ -568,6 +568,15 @@
     <string name="photo_edit_locating">Locating…</string>
     <string name="photo_edit_location_failed">Couldn\'t get the current location</string>
     <string name="photo_edit_location_permission_denied">No permission to use the location</string>
+    <string name="photo_edit_section_labels">Labels</string>
+    <string name="photo_edit_labels_hint">Recognized suggestions show their confidence. Tap a label to confirm or remove it.</string>
+    <string name="photo_edit_label_add_hint">Add a label</string>
+    <string name="photo_edit_label_add">Add</string>
+    <string name="photo_edit_label_suggestion">%1$s · %2$d %%</string>
+    <string name="photo_edit_label_confirm">Confirm</string>
+    <string name="photo_edit_label_remove">Remove</string>
+    <string name="photo_edit_labels_removed">Removed suggestions, tap to bring one back</string>
+    <string name="photo_edit_labels_empty">No labels yet</string>
     <string name="photo_edit_section_more">More details</string>
     <string name="photo_edit_field_keywords">Keywords</string>
     <string name="photo_edit_keywords_hint">Separated by commas</string>
@@ -577,6 +586,8 @@
     <string name="photo_edit_saved">Changes saved</string>
     <string name="photo_edit_save_failed">Couldn\'t save the changes</string>
     <string name="photo_edit_no_permission">No permission to edit this photo</string>
+    <string name="photo_edit_details_read_only">No permission to change the details, only the labels</string>
+    <string name="photo_edit_labels_read_only">No permission to change the labels</string>
     <string name="photo_edit_discard_title">Discard the changes?</string>
     <string name="photo_edit_discard">Discard</string>
     <string name="photo_edit_keep_editing">Keep editing</string>

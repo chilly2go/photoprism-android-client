@@ -17,6 +17,7 @@ val photoEditFeatureModule = module {
             PhotoEditViewModel(
                 getPhotoInfoUseCase = get(),
                 savePhotoChangesUseCase = get(),
+                labelsRepositoryFactory = get(),
                 sessionCapabilitiesRepository = getOrNull(),
             )
         }

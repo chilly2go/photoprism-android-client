@@ -565,6 +565,15 @@
     <string name="photo_edit_locating">Standort wird ermittelt…</string>
     <string name="photo_edit_location_failed">Standort konnte nicht ermittelt werden</string>
     <string name="photo_edit_location_permission_denied">Kein Zugriff auf den Standort</string>
+    <string name="photo_edit_section_labels">Labels</string>
+    <string name="photo_edit_labels_hint">Erkannte Vorschläge zeigen ihre Trefferquote. Ein Label antippen, um es zu bestätigen oder zu entfernen.</string>
+    <string name="photo_edit_label_add_hint">Label hinzufügen</string>
+    <string name="photo_edit_label_add">Hinzufügen</string>
+    <string name="photo_edit_label_suggestion">%1$s · %2$d %%</string>
+    <string name="photo_edit_label_confirm">Bestätigen</string>
+    <string name="photo_edit_label_remove">Entfernen</string>
+    <string name="photo_edit_labels_removed">Entfernte Vorschläge, zum Zurückholen antippen</string>
+    <string name="photo_edit_labels_empty">Noch keine Labels</string>
     <string name="photo_edit_section_more">Weitere Angaben</string>
     <string name="photo_edit_field_keywords">Schlagwörter</string>
     <string name="photo_edit_keywords_hint">Durch Kommas getrennt</string>
@@ -574,6 +583,8 @@
     <string name="photo_edit_saved">Änderungen gespeichert</string>
     <string name="photo_edit_save_failed">Speichern hat nicht geklappt</string>
     <string name="photo_edit_no_permission">Keine Berechtigung, dieses Foto zu bearbeiten</string>
+    <string name="photo_edit_details_read_only">Keine Berechtigung, die Angaben zu ändern, nur die Labels</string>
+    <string name="photo_edit_labels_read_only">Keine Berechtigung, die Labels zu ändern</string>
     <string name="photo_edit_discard_title">Änderungen verwerfen?</string>
     <string name="photo_edit_discard">Verwerfen</string>
     <string name="photo_edit_keep_editing">Weiter bearbeiten</string>

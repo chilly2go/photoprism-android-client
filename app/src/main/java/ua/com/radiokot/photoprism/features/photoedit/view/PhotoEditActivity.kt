@@ -8,6 +8,7 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.widget.Toast
@@ -18,6 +19,7 @@ import androidx.core.location.LocationManagerCompat
 import androidx.core.os.CancellationSignal
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -34,12 +36,13 @@ import ua.com.radiokot.photoprism.features.photoedit.data.model.PhotoEditForm
 import ua.com.radiokot.photoprism.features.photoedit.data.model.PhotoInfo
 import ua.com.radiokot.photoprism.features.photoedit.logic.PhotoCoordinates
 import ua.com.radiokot.photoprism.features.photoedit.view.model.PhotoEditViewModel
+import ua.com.radiokot.photoprism.features.photoedit.view.model.PhotoEditViewModel.LabelItem
 import ua.com.radiokot.photoprism.view.ErrorView
 import java.text.DateFormat
 import java.util.TimeZone
 
 /**
- * Edits the details of a photo. Only the changes are saved.
+ * Edits the details and labels of a photo. Only the changes are saved.
  */
 class PhotoEditActivity : BaseActivity() {
     private val log = kLogger("PhotoEditActivity")
@@ -168,6 +171,20 @@ class PhotoEditActivity : BaseActivity() {
         view.removeLocationButton.setOnClickListener {
             view.coordinatesEditText.setText("")
         }
+
+        view.labelEditText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                submitLabel()
+                true
+            } else {
+                false
+            }
+        }
+        view.labelEditText.setOnItemClickListener { _, _, _, _ ->
+            submitLabel()
+        }
+        view.labelAddButton.setOnClickListener { submitLabel() }
+
     }
 
     private fun subscribeToData() {
@@ -220,6 +237,12 @@ class PhotoEditActivity : BaseActivity() {
                 else
                     getString(R.string.photo_edit_date_hint)
         }
+        viewModel.labelItems.observe(this, ::showLabels)
+        viewModel.labelSuggestions.observe(this) { names ->
+            view.labelEditText.setAdapter(
+                ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, names)
+            )
+        }
     }
 
     private fun subscribeToEvents() = viewModel.events.subscribe { event ->
@@ -261,8 +284,16 @@ class PhotoEditActivity : BaseActivity() {
                 place + "\n" + getString(R.string.photo_edit_coordinates_hint)
         }
 
-        view.readOnlyTextView.isVisible = !viewModel.canEditDetails
-        view.readOnlyTextView.setText(R.string.photo_edit_no_permission)
+        val canEditDetails = viewModel.canEditDetails
+        val canEditLabels = viewModel.canEditLabels
+        view.readOnlyTextView.isVisible = !canEditDetails || !canEditLabels
+        view.readOnlyTextView.setText(
+            when {
+                !canEditDetails && !canEditLabels -> R.string.photo_edit_no_permission
+                !canEditDetails -> R.string.photo_edit_details_read_only
+                else -> R.string.photo_edit_labels_read_only
+            }
+        )
         setFormEnabled(viewModel.isSaving.value != true)
     }
 
@@ -284,6 +315,13 @@ class PhotoEditActivity : BaseActivity() {
         view.timeEditText.isEnabled = details
         view.currentLocationButton.isEnabled = details
         view.removeLocationButton.isEnabled = details
+
+        val labels = isEnabled && viewModel.canEditLabels
+        view.labelAddLayout.isVisible = viewModel.canEditLabels
+        view.labelInputLayout.isEnabled = labels
+        view.labelAddButton.isEnabled = labels
+        view.labelsHintTextView.isVisible = viewModel.canEditLabels
+        showLabels(viewModel.labelItems.value.orEmpty())
     }
 
     private fun updateProgress() {
@@ -332,6 +370,78 @@ class PhotoEditActivity : BaseActivity() {
         val text = view.timeZoneEditText.text.toString()
         if (!viewModel.onTimeZoneEntered(text)) {
             view.timeZoneInputLayout.error = getString(R.string.photo_edit_time_zone_invalid)
+        }
+    }
+
+    private fun submitLabel() {
+        val name = view.labelEditText.text.toString()
+        if (name.isNotBlank()) {
+            viewModel.onLabelAddSubmitted(name)
+            view.labelEditText.setText("")
+        }
+    }
+
+    private fun showLabels(items: List<LabelItem>) {
+        val canEdit = viewModel.canEditLabels && viewModel.isSaving.value != true
+
+        view.labelsChipGroup.removeAllViews()
+        view.removedLabelsChipGroup.removeAllViews()
+
+        val (removed, active) = items.partition { it.kind == LabelItem.Kind.REMOVED }
+
+        active.forEach { item ->
+            val chip = Chip(this)
+            chip.text =
+                if (item.kind == LabelItem.Kind.SUGGESTION && item.confidencePercent != null)
+                    getString(R.string.photo_edit_label_suggestion, item.name, item.confidencePercent)
+                else
+                    item.name
+            chip.isCloseIconVisible = canEdit
+            chip.chipIcon =
+                if (item.kind == LabelItem.Kind.SUGGESTION)
+                    null
+                else
+                    ContextCompat.getDrawable(this, R.drawable.ic_done)
+            chip.isChipIconVisible = item.kind != LabelItem.Kind.SUGGESTION
+            chip.setOnCloseIconClickListener {
+                viewModel.onLabelRemoveClicked(item)
+            }
+            if (canEdit && item.kind == LabelItem.Kind.SUGGESTION) {
+                chip.setOnClickListener { showSuggestionMenu(chip, item) }
+            }
+            chip.isClickable = canEdit && item.kind == LabelItem.Kind.SUGGESTION
+            view.labelsChipGroup.addView(chip)
+        }
+
+        removed.forEach { item ->
+            val chip = Chip(this)
+            chip.text = item.name
+            chip.chipIcon = ContextCompat.getDrawable(this, R.drawable.ic_plus_circle)
+            chip.isChipIconVisible = canEdit
+            chip.isEnabled = canEdit
+            chip.setOnClickListener {
+                viewModel.onLabelConfirmClicked(item)
+            }
+            view.removedLabelsChipGroup.addView(chip)
+        }
+
+        view.labelsEmptyTextView.isVisible = active.isEmpty()
+        view.removedLabelsTitleTextView.isVisible = removed.isNotEmpty() && viewModel.canEditLabels
+        view.removedLabelsChipGroup.isVisible = removed.isNotEmpty() && viewModel.canEditLabels
+    }
+
+    private fun showSuggestionMenu(anchor: View, item: LabelItem) {
+        androidx.appcompat.widget.PopupMenu(this, anchor).apply {
+            menu.add(0, 1, 0, R.string.photo_edit_label_confirm)
+            menu.add(0, 2, 1, R.string.photo_edit_label_remove)
+            setOnMenuItemClickListener { menuItem ->
+                when (menuItem.itemId) {
+                    1 -> viewModel.onLabelConfirmClicked(item)
+                    2 -> viewModel.onLabelRemoveClicked(item)
+                }
+                true
+            }
+            show()
         }
     }
 
