@@ -27,6 +27,8 @@ class Album(
      */
     val ymd: String,
     val thumbnailHash: String,
+    val description: String = "",
+    val slug: String = "",
 ) {
     val ymdLocalDate: LocalDate
         get() =
@@ -47,6 +49,22 @@ class Album(
         isFavorite = source.favorite,
         ymd = "%04d%02d%02d".format(source.year, source.month, source.day),
         thumbnailHash = source.thumb,
+        description = source.description,
+        slug = source.slug ?: "",
+    )
+
+    fun copy(
+        isFavorite: Boolean = this.isFavorite,
+    ) = Album(
+        type = type,
+        title = title,
+        path = path,
+        uid = uid,
+        isFavorite = isFavorite,
+        ymd = ymd,
+        thumbnailHash = thumbnailHash,
+        description = description,
+        slug = slug,
     )
 
     override fun equals(other: Any?): Boolean {
