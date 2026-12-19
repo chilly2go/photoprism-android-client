@@ -57,28 +57,37 @@ data class PhotoPrismPhotoEdit(
     val details: Details? = null,
 ) {
     /**
-     * The server only takes the details if [photoId] is the ID of the photo.
+     * The server only takes the details if [photoId] is the ID of the photo,
+     * and then replaces all of them: unlike the photo fields,
+     * they are not filled from the stored values first. So all are sent.
      */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     data class Details(
         @JsonProperty("PhotoID")
         val photoId: Long,
         @JsonProperty("Keywords")
-        val keywords: String? = null,
+        val keywords: String,
         @JsonProperty("KeywordsSrc")
-        val keywordsSrc: String? = null,
+        val keywordsSrc: String,
         @JsonProperty("Notes")
-        val notes: String? = null,
+        val notes: String,
         @JsonProperty("NotesSrc")
-        val notesSrc: String? = null,
+        val notesSrc: String,
+        @JsonProperty("Subject")
+        val subject: String,
+        @JsonProperty("SubjectSrc")
+        val subjectSrc: String,
         @JsonProperty("Artist")
-        val artist: String? = null,
+        val artist: String,
         @JsonProperty("ArtistSrc")
-        val artistSrc: String? = null,
+        val artistSrc: String,
         @JsonProperty("Copyright")
-        val copyright: String? = null,
+        val copyright: String,
         @JsonProperty("CopyrightSrc")
-        val copyrightSrc: String? = null,
+        val copyrightSrc: String,
+        @JsonProperty("License")
+        val license: String,
+        @JsonProperty("LicenseSrc")
+        val licenseSrc: String,
     )
 
     companion object {

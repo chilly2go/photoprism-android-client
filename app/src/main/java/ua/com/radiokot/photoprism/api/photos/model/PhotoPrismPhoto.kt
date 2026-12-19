@@ -136,16 +136,28 @@ constructor(
         val photoId: Long? = null,
         @JsonProperty("Keywords")
         val keywords: String? = null,
+        @JsonProperty("KeywordsSrc")
+        val keywordsSrc: String? = null,
         @JsonProperty("Notes")
         val notes: String? = null,
+        @JsonProperty("NotesSrc")
+        val notesSrc: String? = null,
         @JsonProperty("Subject")
         val subject: String? = null,
+        @JsonProperty("SubjectSrc")
+        val subjectSrc: String? = null,
         @JsonProperty("Artist")
         val artist: String? = null,
+        @JsonProperty("ArtistSrc")
+        val artistSrc: String? = null,
         @JsonProperty("Copyright")
         val copyright: String? = null,
+        @JsonProperty("CopyrightSrc")
+        val copyrightSrc: String? = null,
         @JsonProperty("License")
         val license: String? = null,
+        @JsonProperty("LicenseSrc")
+        val licenseSrc: String? = null,
     )
 
     @JsonIgnoreProperties(ignoreUnknown = true)

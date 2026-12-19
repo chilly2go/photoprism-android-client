@@ -37,17 +37,23 @@ object PhotoEditBuilder {
             val artist = form.artist.trim().takeIf { it != original.artist.trim() }
             val copyright = form.copyright.trim().takeIf { it != original.copyright.trim() }
 
+            // The server replaces all the details, so the unchanged ones are sent as they are.
+            val stored = original.details
             if (keywords != null || notes != null || artist != null || copyright != null)
                 PhotoPrismPhotoEdit.Details(
                     photoId = photoId,
-                    keywords = keywords,
-                    keywordsSrc = keywords?.let { SRC_MANUAL },
-                    notes = notes,
-                    notesSrc = notes?.let { SRC_MANUAL },
-                    artist = artist,
-                    artistSrc = artist?.let { SRC_MANUAL },
-                    copyright = copyright,
-                    copyrightSrc = copyright?.let { SRC_MANUAL },
+                    keywords = keywords ?: stored.keywords,
+                    keywordsSrc = if (keywords != null) SRC_MANUAL else stored.keywordsSrc,
+                    notes = notes ?: stored.notes,
+                    notesSrc = if (notes != null) SRC_MANUAL else stored.notesSrc,
+                    subject = stored.subject,
+                    subjectSrc = stored.subjectSrc,
+                    artist = artist ?: stored.artist,
+                    artistSrc = if (artist != null) SRC_MANUAL else stored.artistSrc,
+                    copyright = copyright ?: stored.copyright,
+                    copyrightSrc = if (copyright != null) SRC_MANUAL else stored.copyrightSrc,
+                    license = stored.license,
+                    licenseSrc = stored.licenseSrc,
                 )
             else
                 null

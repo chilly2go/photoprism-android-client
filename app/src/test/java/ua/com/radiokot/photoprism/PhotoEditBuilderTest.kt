@@ -33,6 +33,13 @@ class PhotoEditBuilderTest {
         copyright = "",
         labels = emptyList(),
         people = emptyList(),
+        details = PhotoInfo.Details(
+            keywords = "wood, walsrode",
+            subject = "Wald",
+            subjectSrc = "meta",
+            license = "CC",
+            licenseSrc = "xmp",
+        ),
     )
     private val form = PhotoEditForm.fromInfo(original)
     private val mapper = ObjectMapper().registerKotlinModule()
@@ -110,7 +117,10 @@ class PhotoEditBuilderTest {
     fun detailsNeedPhotoId() {
         val edit = PhotoEditBuilder.build(original, form.copy(notes = "Mit Oma"))!!
         Assert.assertEquals(
-            """{"Details":{"PhotoID":42,"Notes":"Mit Oma","NotesSrc":"manual"}}""",
+            """{"Details":{"PhotoID":42,"Keywords":"wood, walsrode","KeywordsSrc":"",""" +
+                    """"Notes":"Mit Oma","NotesSrc":"manual","Subject":"Wald","SubjectSrc":"meta",""" +
+                    """"Artist":"","ArtistSrc":"","Copyright":"","CopyrightSrc":"",""" +
+                    """"License":"CC","LicenseSrc":"xmp"}}""",
             mapper.writeValueAsString(edit)
         )
         Assert.assertNull(

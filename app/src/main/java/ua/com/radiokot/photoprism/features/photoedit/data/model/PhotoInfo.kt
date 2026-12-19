@@ -39,7 +39,27 @@ data class PhotoInfo(
     val copyright: String,
     val labels: List<Label>,
     val people: List<String>,
+    /**
+     * All the stored details with their sources,
+     * as editing one means sending all of them.
+     */
+    val details: Details = Details(),
 ) {
+    data class Details(
+        val keywords: String = "",
+        val keywordsSrc: String = "",
+        val notes: String = "",
+        val notesSrc: String = "",
+        val subject: String = "",
+        val subjectSrc: String = "",
+        val artist: String = "",
+        val artistSrc: String = "",
+        val copyright: String = "",
+        val copyrightSrc: String = "",
+        val license: String = "",
+        val licenseSrc: String = "",
+    )
+
     data class Location(
         val lat: Double,
         val lng: Double,
@@ -147,6 +167,22 @@ data class PhotoInfo(
                     .sortedBy { it.x ?: 0f }
                     .mapNotNull { it.name }
                     .distinct(),
+                details = photo.details.let { details ->
+                    Details(
+                        keywords = details?.keywords.orEmpty(),
+                        keywordsSrc = details?.keywordsSrc.orEmpty(),
+                        notes = details?.notes.orEmpty(),
+                        notesSrc = details?.notesSrc.orEmpty(),
+                        subject = details?.subject.orEmpty(),
+                        subjectSrc = details?.subjectSrc.orEmpty(),
+                        artist = details?.artist.orEmpty(),
+                        artistSrc = details?.artistSrc.orEmpty(),
+                        copyright = details?.copyright.orEmpty(),
+                        copyrightSrc = details?.copyrightSrc.orEmpty(),
+                        license = details?.license.orEmpty(),
+                        licenseSrc = details?.licenseSrc.orEmpty(),
+                    )
+                },
             )
         }
 
