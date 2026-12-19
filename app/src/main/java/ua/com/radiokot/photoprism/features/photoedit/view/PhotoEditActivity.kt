@@ -182,6 +182,7 @@ class PhotoEditActivity : BaseActivity() {
 
         view.coordinatesEditText.doAfterTextChanged {
             view.coordinatesInputLayout.error = null
+            updateRemoveLocationButton()
         }
         view.currentLocationButton.setOnClickListener { onCurrentLocationClicked() }
         view.removeLocationButton.setOnClickListener {
@@ -330,7 +331,7 @@ class PhotoEditActivity : BaseActivity() {
         view.dateEditText.isEnabled = details
         view.timeEditText.isEnabled = details
         view.currentLocationButton.isEnabled = details
-        view.removeLocationButton.isEnabled = details
+        updateRemoveLocationButton()
 
         val labels = isEnabled && viewModel.canEditLabels
         view.labelAddLayout.isVisible = viewModel.canEditLabels
@@ -580,5 +581,12 @@ class PhotoEditActivity : BaseActivity() {
         fun getBundle(photoUid: String) = Bundle().apply {
             putString(PHOTO_UID_EXTRA, photoUid)
         }
+    }
+
+    private fun updateRemoveLocationButton() {
+        view.removeLocationButton.isVisible =
+            !view.coordinatesEditText.text.isNullOrBlank()
+        view.removeLocationButton.isEnabled =
+            view.currentLocationButton.isEnabled
     }
 }
