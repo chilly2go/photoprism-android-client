@@ -5,6 +5,7 @@ import android.view.View
 import android.view.WindowManager
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
@@ -121,6 +122,9 @@ class AlbumManageView(
         with(dialogView.titleEditText) {
             setText(album.title)
             setSelection(text?.length ?: 0)
+            doAfterTextChanged {
+                dialogView.titleTextInput.error = null
+            }
         }
         dialogView.descriptionEditText.setText(album.description)
 
