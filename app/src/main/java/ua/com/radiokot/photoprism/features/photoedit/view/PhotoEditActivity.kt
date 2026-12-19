@@ -17,7 +17,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.os.CancellationSignal
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -30,6 +32,9 @@ import ua.com.radiokot.photoprism.R
 import ua.com.radiokot.photoprism.base.view.BaseActivity
 import ua.com.radiokot.photoprism.databinding.ActivityPhotoEditBinding
 import ua.com.radiokot.photoprism.extension.autoDispose
+import ua.com.radiokot.photoprism.extension.barsAndCutout
+import ua.com.radiokot.photoprism.extension.barsAndCutoutPadding
+import ua.com.radiokot.photoprism.extension.ime
 import ua.com.radiokot.photoprism.extension.kLogger
 import ua.com.radiokot.photoprism.features.photoedit.data.model.PhotoDateTime
 import ua.com.radiokot.photoprism.features.photoedit.data.model.PhotoEditForm
@@ -106,6 +111,17 @@ class PhotoEditActivity : BaseActivity() {
 
         setSupportActionBar(view.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        view.toolbar.barsAndCutoutPadding()
+        // Keep the fields above the navigation bar and the keyboard.
+        ViewCompat.setOnApplyWindowInsetsListener(view.scrollView) { scrollView, insets ->
+            val safe = insets.barsAndCutout()
+            scrollView.updatePadding(
+                left = safe.left,
+                right = safe.right,
+                bottom = maxOf(safe.bottom, insets.ime().bottom),
+            )
+            insets
+        }
 
         initForm()
         subscribeToData()
