@@ -71,6 +71,7 @@ data class PhotoInfo(
         val height: Int?,
         val size: Long?,
         val type: String?,
+        val durationSeconds: Long? = null,
     )
 
     data class Label(
@@ -103,10 +104,18 @@ data class PhotoInfo(
         private const val SRC_MANUAL = "manual"
         private const val SRC_BATCH = "batch"
         private const val UNKNOWN = "Unknown"
+        private const val TYPE_VIDEO = "video"
 
         fun fromPhotoPrism(photo: PhotoPrismPhoto): PhotoInfo {
             val primaryFile = photo.files?.find { it.primary == true }
                 ?: photo.files?.firstOrNull()
+            // For a video, the primary file is its preview image,
+            // but the video file is the one to show.
+            val shownFile =
+                if (photo.type == TYPE_VIDEO)
+                    photo.files?.find { it.video == true } ?: primaryFile
+                else
+                    primaryFile
             val year = photo.year ?: -1
             val month = photo.month ?: -1
             val day = photo.day ?: -1
@@ -134,13 +143,16 @@ data class PhotoInfo(
                     photo.fNumber?.takeIf { it > 0 }?.let { "ƒ/" + formatNumber(it) },
                     photo.focalLength?.takeIf { it > 0 }?.let { "$it mm" },
                 ).joinToString(" · ").takeIf(String::isNotEmpty),
-                file = primaryFile?.let { file ->
+                file = shownFile?.let { file ->
                     File(
                         name = file.name?.substringAfterLast('/'),
                         width = file.width,
                         height = file.height,
                         size = file.size,
                         type = file.fileType ?: file.mime,
+                        durationSeconds = file.duration
+                            ?.takeIf { it > 0 }
+                            ?.let { (it + 500_000_000L) / 1_000_000_000L },
                     )
                 },
                 originalName = photo.originalName?.takeIf(String::isNotBlank),

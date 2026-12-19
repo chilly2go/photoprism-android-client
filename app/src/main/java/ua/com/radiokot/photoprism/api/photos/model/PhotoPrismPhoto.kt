@@ -126,6 +126,13 @@ constructor(
         val fileType: String? = null,
         @JsonProperty("Mime")
         val mime: String? = null,
+        @JsonProperty("Video")
+        val video: Boolean? = null,
+        /**
+         * In nanoseconds.
+         */
+        @JsonProperty("Duration")
+        val duration: Long? = null,
     )
 
     @JsonIgnoreProperties(ignoreUnknown = true)
