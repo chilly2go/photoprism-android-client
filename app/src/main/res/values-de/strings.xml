@@ -616,4 +616,13 @@
     <string name="album_manage_deleted">Album gelöscht</string>
     <string name="album_manage_not_allowed">Für dieses Konto nicht erlaubt</string>
     <string name="album_manage_failed">Fehlgeschlagen, bitte erneut versuchen</string>
+    <string name="album_manage_share">Link teilen</string>
+    <string name="album_manage_share_title">Link teilen</string>
+    <string name="album_manage_share_message">Jeder mit diesem Link kann das Album sehen:\n\n%1$s</string>
+    <string name="album_manage_share_send">Teilen</string>
+    <string name="album_manage_share_close">Schließen</string>
+    <string name="album_manage_share_delete">Link löschen</string>
+    <string name="album_manage_share_delete_title">Link löschen?</string>
+    <string name="album_manage_share_delete_message">Der Link funktioniert dann für niemanden mehr, der ihn bekommen hat.</string>
+    <string name="album_manage_share_deleted">Link gelöscht</string>
 </resources>

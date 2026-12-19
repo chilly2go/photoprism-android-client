@@ -1,5 +1,6 @@
 package ua.com.radiokot.photoprism.features.albums.view
 
+import android.content.Intent
 import android.view.View
 import android.view.WindowManager
 import androidx.annotation.StringRes
@@ -19,12 +20,13 @@ import ua.com.radiokot.photoprism.extension.autoDispose
 import ua.com.radiokot.photoprism.extension.kLogger
 import ua.com.radiokot.photoprism.features.albums.data.model.Album
 import ua.com.radiokot.photoprism.features.albums.logic.DeleteAlbumUseCase
+import ua.com.radiokot.photoprism.features.albums.logic.ShareAlbumUseCase
 import ua.com.radiokot.photoprism.features.albums.logic.UpdateAlbumUseCase
 import ua.com.radiokot.photoprism.features.people.view.withSmallVerticalInsets
 
 /**
  * Actions on a manually created album, offered on long press:
- * edit the title and description, favorite, delete.
+ * edit the title and description, favorite, share a link, delete.
  */
 class AlbumManageView(
     private val activity: AppCompatActivity,
@@ -37,6 +39,9 @@ class AlbumManageView(
         sessionScope.getOrNull()
     }
     private val deleteAlbumUseCase: DeleteAlbumUseCase? by lazy {
+        sessionScope.getOrNull()
+    }
+    private val shareAlbumUseCase: ShareAlbumUseCase? by lazy {
         sessionScope.getOrNull()
     }
     private val sessionCapabilitiesRepository: SessionCapabilitiesRepository? by lazy {
@@ -66,6 +71,9 @@ class AlbumManageView(
                             R.string.add_to_favorites
                     ) to { setFavorite(album, !album.isFavorite) }
                 )
+            }
+            if (capabilities.canShareAlbums) {
+                add(activity.getString(R.string.album_manage_share) to { shareLink(album) })
             }
             if (capabilities.canDeleteAlbums) {
                 add(activity.getString(R.string.album_manage_delete) to { confirmDelete(album) })
@@ -149,6 +157,77 @@ class AlbumManageView(
         )
     }
 
+    private fun shareLink(album: Album) {
+        val useCase = shareAlbumUseCase
+            ?: return
+
+        useCase
+            .getLink(
+                album = album,
+                createIfMissing = true,
+            )
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribeBy(
+                onSuccess = { link ->
+                    log.debug { "shareLink(): got_link:\nlinkUid=${link.uid}" }
+                    showLinkDialog(album, link)
+                },
+                onError = ::onError,
+            )
+            .autoDispose(activity)
+    }
+
+    private fun showLinkDialog(
+        album: Album,
+        link: ShareAlbumUseCase.Link,
+    ) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.album_manage_share_title)
+            .setMessage(
+                activity.getString(R.string.album_manage_share_message, link.url)
+            )
+            .setPositiveButton(R.string.album_manage_share_send) { _, _ ->
+                activity.startActivity(
+                    Intent.createChooser(
+                        Intent(Intent.ACTION_SEND)
+                            .setType("text/plain")
+                            .putExtra(Intent.EXTRA_SUBJECT, album.title)
+                            .putExtra(Intent.EXTRA_TEXT, link.url),
+                        album.title,
+                    )
+                )
+            }
+            .setNeutralButton(R.string.album_manage_share_delete) { _, _ ->
+                confirmDeleteLink(album, link)
+            }
+            .setNegativeButton(R.string.album_manage_share_close, null)
+            .show()
+    }
+
+    private fun confirmDeleteLink(
+        album: Album,
+        link: ShareAlbumUseCase.Link,
+    ) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.album_manage_share_delete_title)
+            .setMessage(R.string.album_manage_share_delete_message)
+            .setPositiveButton(R.string.album_manage_share_delete) { _, _ ->
+                val useCase = shareAlbumUseCase
+                    ?: return@setPositiveButton
+
+                run(
+                    action = useCase.deleteLink(
+                        albumUid = album.uid,
+                        linkUid = link.uid,
+                    ),
+                    doneMessage = R.string.album_manage_share_deleted,
+                    logTag = "delete_link",
+                )
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun confirmDelete(album: Album) {
         MaterialAlertDialogBuilder(activity)
             .setTitle(activity.getString(R.string.album_manage_delete_title, album.title))
@@ -184,18 +263,23 @@ class AlbumManageView(
                     }
                 },
                 onError = { error ->
-                    log.error(error) { "run(): failed:\naction=$logTag" }
-
-                    val code = (error as? HttpException)?.code()
-                    if (code == 401 || code == 403) {
-                        sessionCapabilitiesRepository?.update()
-                        showSnackbar(R.string.album_manage_not_allowed)
-                    } else {
-                        showSnackbar(R.string.album_manage_failed)
-                    }
+                    log.debug { "run(): failed:\naction=$logTag" }
+                    onError(error)
                 }
             )
             .autoDispose(activity)
+    }
+
+    private fun onError(error: Throwable) {
+        log.error(error) { "onError(): failed" }
+
+        val code = (error as? HttpException)?.code()
+        if (code == 401 || code == 403) {
+            sessionCapabilitiesRepository?.update()
+            showSnackbar(R.string.album_manage_not_allowed)
+        } else {
+            showSnackbar(R.string.album_manage_failed)
+        }
     }
 
     private fun showSnackbar(@StringRes message: Int) =
