@@ -1,6 +1,7 @@
 package ua.com.radiokot.photoprism.api.photos.service
 
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.POST
@@ -13,6 +14,9 @@ import ua.com.radiokot.photoprism.api.photos.model.PhotoPrismBatchPhotoUids
 import ua.com.radiokot.photoprism.api.photos.model.PhotoPrismMergedPhoto
 import ua.com.radiokot.photoprism.api.photos.model.PhotoPrismPhoto
 import ua.com.radiokot.photoprism.api.photos.model.PhotoPrismPhotoDateInfo
+import ua.com.radiokot.photoprism.api.photos.model.PhotoPrismPhotoEdit
+import ua.com.radiokot.photoprism.api.photos.model.PhotoPrismPhotoLabelAdd
+import ua.com.radiokot.photoprism.api.photos.model.PhotoPrismPhotoLabelUpdate
 import ua.com.radiokot.photoprism.api.photos.model.PhotoPrismPhotoUpdate
 import java.io.IOException
 
@@ -123,5 +127,55 @@ interface PhotoPrismPhotosService {
     @GET("v1/photos/{photoUid}")
     fun getPhoto(
         @Path("photoUid") photoUid: String,
+    ): PhotoPrismPhoto
+
+    /**
+     * Changes the photo details. Needs the photos update permission.
+     *
+     * @return the photo after the change
+     */
+    @kotlin.jvm.Throws(IOException::class)
+    @Headers("Accept: application/json")
+    @PUT("v1/photos/{photoUid}")
+    fun editPhoto(
+        @Path("photoUid") photoUid: String,
+        @Body edit: PhotoPrismPhotoEdit,
+    ): PhotoPrismPhoto
+
+    /**
+     * @return the photo after the change
+     */
+    @kotlin.jvm.Throws(IOException::class)
+    @Headers("Accept: application/json")
+    @POST("v1/photos/{photoUid}/label")
+    fun addLabel(
+        @Path("photoUid") photoUid: String,
+        @Body label: PhotoPrismPhotoLabelAdd,
+    ): PhotoPrismPhoto
+
+    /**
+     * Labels added by hand are deleted, the rest are kept as removed
+     * (uncertainty 100), so the indexing doesn't bring them back.
+     *
+     * @return the photo after the change
+     */
+    @kotlin.jvm.Throws(IOException::class)
+    @Headers("Accept: application/json")
+    @DELETE("v1/photos/{photoUid}/label/{labelId}")
+    fun removeLabel(
+        @Path("photoUid") photoUid: String,
+        @Path("labelId") labelId: Long,
+    ): PhotoPrismPhoto
+
+    /**
+     * @return the photo after the change
+     */
+    @kotlin.jvm.Throws(IOException::class)
+    @Headers("Accept: application/json")
+    @PUT("v1/photos/{photoUid}/label/{labelId}")
+    fun updateLabel(
+        @Path("photoUid") photoUid: String,
+        @Path("labelId") labelId: Long,
+        @Body update: PhotoPrismPhotoLabelUpdate,
     ): PhotoPrismPhoto
 }

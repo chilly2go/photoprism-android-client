@@ -74,6 +74,7 @@ import ua.com.radiokot.photoprism.features.gallery.view.model.GalleryMediaDownlo
 import ua.com.radiokot.photoprism.features.gallery.view.model.GalleryMediaRemoteActionsViewModel
 import ua.com.radiokot.photoprism.features.gallery.view.GalleryMediaRemoteActionsFeedbackView
 import ua.com.radiokot.photoprism.features.map.view.MapActivity
+import ua.com.radiokot.photoprism.features.photoedit.view.PhotoInfoSheet
 import ua.com.radiokot.photoprism.features.viewer.people.view.PhotoPeopleOverlay
 import ua.com.radiokot.photoprism.features.viewer.people.view.model.PhotoPeopleViewModel
 import ua.com.radiokot.photoprism.features.viewer.slideshow.view.SlideshowActivity
@@ -730,6 +731,13 @@ class MediaViewerActivity : BaseActivity() {
             true
         }
 
+        R.id.photo_info -> {
+            viewModel.onInfoClicked(
+                position = view.viewPager.currentItem,
+            )
+            true
+        }
+
         R.id.photos_nearby -> {
             viewModel.onPhotosNearbyClicked(
                 position = view.viewPager.currentItem,
@@ -1044,6 +1052,10 @@ class MediaViewerActivity : BaseActivity() {
 
                 GalleryMediaViewerViewModel.Event.TogglePeople ->
                     photoPeopleOverlay.toggle()
+
+                is GalleryMediaViewerViewModel.Event.OpenPhotoInfo ->
+                    PhotoInfoSheet.newInstance(event.photoUid)
+                        .show(supportFragmentManager, PhotoInfoSheet.TAG)
 
                 GalleryMediaViewerViewModel.Event.Finish ->
                     finish()
