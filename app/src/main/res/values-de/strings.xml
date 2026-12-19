@@ -560,7 +560,11 @@
     <string name="photo_edit_field_coordinates">Breite, Länge</string>
     <string name="photo_edit_coordinates_hint">Z. B. 52.3759, 9.7320. Lässt sich aus einer Karten-App kopieren. Der Ortsname folgt nach dem Speichern.</string>
     <string name="photo_edit_coordinates_invalid">Das sind keine gültigen Koordinaten</string>
+    <string name="photo_edit_current_location">Aktueller Standort</string>
     <string name="photo_edit_remove_location">Ort entfernen</string>
+    <string name="photo_edit_locating">Standort wird ermittelt…</string>
+    <string name="photo_edit_location_failed">Standort konnte nicht ermittelt werden</string>
+    <string name="photo_edit_location_permission_denied">Kein Zugriff auf den Standort</string>
     <string name="photo_edit_section_more">Weitere Angaben</string>
     <string name="photo_edit_field_keywords">Schlagwörter</string>
     <string name="photo_edit_keywords_hint">Durch Kommas getrennt</string>

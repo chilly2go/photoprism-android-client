@@ -1,6 +1,10 @@
 package ua.com.radiokot.photoprism.features.photoedit.view
 
+import android.Manifest
 import android.app.Activity
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -8,6 +12,10 @@ import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import androidx.core.os.CancellationSignal
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -38,6 +46,7 @@ class PhotoEditActivity : BaseActivity() {
 
     private lateinit var view: ActivityPhotoEditBinding
     private val viewModel: PhotoEditViewModel by viewModel()
+    private var locatingSignal: CancellationSignal? = null
 
     private val dateFormat: DateFormat by lazy {
         DateFormat.getDateInstance(DateFormat.MEDIUM).apply {
@@ -47,6 +56,16 @@ class PhotoEditActivity : BaseActivity() {
     private val timeFormat: DateFormat by lazy {
         DateFormat.getTimeInstance(DateFormat.SHORT).apply {
             timeZone = TimeZone.getTimeZone("UTC")
+        }
+    }
+
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        if (results.values.any { it }) {
+            locate()
+        } else {
+            showSnackbar(R.string.photo_edit_location_permission_denied)
         }
     }
 
@@ -145,6 +164,7 @@ class PhotoEditActivity : BaseActivity() {
         view.coordinatesEditText.doAfterTextChanged {
             view.coordinatesInputLayout.error = null
         }
+        view.currentLocationButton.setOnClickListener { onCurrentLocationClicked() }
         view.removeLocationButton.setOnClickListener {
             view.coordinatesEditText.setText("")
         }
@@ -262,6 +282,7 @@ class PhotoEditActivity : BaseActivity() {
         ).forEach { it.isEnabled = details }
         view.dateEditText.isEnabled = details
         view.timeEditText.isEnabled = details
+        view.currentLocationButton.isEnabled = details
         view.removeLocationButton.isEnabled = details
     }
 
@@ -352,6 +373,76 @@ class PhotoEditActivity : BaseActivity() {
             artist = view.artistEditText.text?.toString().orEmpty(),
             copyright = view.copyrightEditText.text?.toString().orEmpty(),
         )
+    }
+
+    private fun onCurrentLocationClicked() {
+        val permissions = arrayOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        )
+        if (permissions.any {
+                ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+            }
+        ) {
+            locate()
+        } else {
+            locationPermissionLauncher.launch(permissions)
+        }
+    }
+
+    @Suppress("MissingPermission")
+    private fun locate() {
+        val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val provider = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .firstOrNull { provider ->
+                try {
+                    locationManager.isProviderEnabled(provider)
+                } catch (_: Exception) {
+                    false
+                }
+            }
+        if (provider == null) {
+            showSnackbar(R.string.photo_edit_location_failed)
+            return
+        }
+
+        locatingSignal?.cancel()
+        val signal = CancellationSignal()
+        locatingSignal = signal
+        view.currentLocationButton.isEnabled = false
+        view.currentLocationButton.setText(R.string.photo_edit_locating)
+
+        try {
+            LocationManagerCompat.getCurrentLocation(
+                locationManager,
+                provider,
+                signal,
+                ContextCompat.getMainExecutor(this),
+            ) { location ->
+                if (signal.isCanceled || isFinishing) {
+                    return@getCurrentLocation
+                }
+                view.currentLocationButton.setText(R.string.photo_edit_current_location)
+                view.currentLocationButton.isEnabled = viewModel.canEditDetails
+                if (location != null) {
+                    view.coordinatesEditText.setText(
+                        PhotoCoordinates.format(PhotoInfo.Location(location.latitude, location.longitude))
+                    )
+                } else {
+                    showSnackbar(R.string.photo_edit_location_failed)
+                }
+            }
+        } catch (e: SecurityException) {
+            log.warn(e) { "locate(): no_permission" }
+            view.currentLocationButton.setText(R.string.photo_edit_current_location)
+            view.currentLocationButton.isEnabled = viewModel.canEditDetails
+            showSnackbar(R.string.photo_edit_location_permission_denied)
+        }
+    }
+
+    override fun onDestroy() {
+        locatingSignal?.cancel()
+        super.onDestroy()
     }
 
     private fun showSnackbar(textRes: Int) =

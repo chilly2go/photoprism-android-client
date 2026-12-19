@@ -563,7 +563,11 @@
     <string name="photo_edit_field_coordinates">Latitude, longitude</string>
     <string name="photo_edit_coordinates_hint">Like 52.3759, 9.7320. Can be copied from a map app. The place name follows after saving.</string>
     <string name="photo_edit_coordinates_invalid">These are no valid coordinates</string>
+    <string name="photo_edit_current_location">Current location</string>
     <string name="photo_edit_remove_location">Remove location</string>
+    <string name="photo_edit_locating">Locating…</string>
+    <string name="photo_edit_location_failed">Couldn\'t get the current location</string>
+    <string name="photo_edit_location_permission_denied">No permission to use the location</string>
     <string name="photo_edit_section_more">More details</string>
     <string name="photo_edit_field_keywords">Keywords</string>
     <string name="photo_edit_keywords_hint">Separated by commas</string>
