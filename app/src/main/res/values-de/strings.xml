@@ -605,4 +605,15 @@
     <string name="photo_edit_discard_title">Änderungen verwerfen?</string>
     <string name="photo_edit_discard">Verwerfen</string>
     <string name="photo_edit_keep_editing">Weiter bearbeiten</string>
+    <string name="album_manage_edit">Bearbeiten</string>
+    <string name="album_manage_title_hint">Titel</string>
+    <string name="album_manage_description_hint">Beschreibung</string>
+    <string name="album_manage_title_required">Titel eingeben</string>
+    <string name="album_manage_saved">Album gespeichert</string>
+    <string name="album_manage_delete">Album löschen</string>
+    <string name="album_manage_delete_title">„%1$s“ löschen?</string>
+    <string name="album_manage_delete_message">Nur das Album wird gelöscht. Die Fotos bleiben in der Bibliothek.</string>
+    <string name="album_manage_deleted">Album gelöscht</string>
+    <string name="album_manage_not_allowed">Für dieses Konto nicht erlaubt</string>
+    <string name="album_manage_failed">Fehlgeschlagen, bitte erneut versuchen</string>
 </resources>

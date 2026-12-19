@@ -45,6 +45,13 @@ class AlbumsActivity : BaseActivity() {
     private val log = kLogger("AlbumsActivity")
     private lateinit var view: ActivityGalleryAlbumsBinding
     private val viewModel: AlbumsViewModel by viewModel()
+    private val albumManageView: AlbumManageView by lazy {
+        AlbumManageView(
+            activity = this,
+            snackbarView = view.swipeRefreshLayout,
+            sessionScope = scope,
+        )
+    }
     private val folderLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
         this::proxyOkResult,
@@ -143,6 +150,10 @@ class AlbumsActivity : BaseActivity() {
                 onClickListener = { _, _, item: AlbumListItem, _ ->
                     viewModel.onAlbumItemClicked(item)
                     true
+                }
+
+                onLongClickListener = { _, _, item: AlbumListItem, _ ->
+                    item.source?.let(albumManageView::showActions) ?: false
                 }
             }
 
