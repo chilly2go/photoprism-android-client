@@ -349,6 +349,20 @@ class GalleryMediaViewerViewModel(
         )
     }
 
+    fun onSetAsAlbumCoverClicked(position: Int) {
+        val item = galleryMediaRepository.itemsList.getOrNull(position)
+            ?: return
+        val albumUid = this.albumUid
+            ?: return
+
+        eventsSubject.onNext(
+            Event.SetAlbumCover(
+                albumUid = albumUid,
+                fileHash = item.hash,
+            )
+        )
+    }
+
     fun onArchiveClicked(position: Int) {
         val item = galleryMediaRepository.itemsList.getOrNull(position)
 
@@ -774,6 +788,7 @@ class GalleryMediaViewerViewModel(
         object Finish : Event
         object TogglePeople : Event
         class OpenPhotoInfo(val photoUid: String) : Event
+        class SetAlbumCover(val albumUid: String, val fileHash: String) : Event
 
         /**
          * Show a dismissible floating error.

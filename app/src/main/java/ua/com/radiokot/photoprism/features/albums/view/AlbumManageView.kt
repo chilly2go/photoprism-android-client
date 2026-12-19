@@ -94,6 +94,28 @@ class AlbumManageView(
         return true
     }
 
+    /**
+     * Makes the photo the album cover, so the server no longer picks it.
+     *
+     * @param fileHash hash of the photo's primary file
+     */
+    fun setCover(
+        albumUid: String,
+        fileHash: String,
+    ) {
+        val useCase = updateAlbumUseCase
+            ?: return
+
+        run(
+            action = useCase.setCover(
+                albumUid = albumUid,
+                fileHash = fileHash,
+            ),
+            doneMessage = R.string.album_manage_cover_set,
+            logTag = "cover",
+        )
+    }
+
     private fun showEditDialog(album: Album) {
         val dialogView = DialogAlbumEditBinding.inflate(activity.layoutInflater)
         with(dialogView.titleEditText) {

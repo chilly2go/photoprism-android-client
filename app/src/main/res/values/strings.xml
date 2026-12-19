@@ -628,4 +628,6 @@
     <string name="album_manage_share_delete_title">Delete the link?</string>
     <string name="album_manage_share_delete_message">The link will stop working for everyone who got it.</string>
     <string name="album_manage_share_deleted">Link deleted</string>
+    <string name="album_manage_set_as_cover">Set as album cover</string>
+    <string name="album_manage_cover_set">Album cover set</string>
 </resources>
