@@ -20,6 +20,8 @@ constructor(
     val favorite: Boolean,
     @JsonProperty("Description")
     val description: String,
+    @JsonProperty("Slug")
+    val slug: String? = null,
     @JsonProperty("Path")
     val path: String?,
     @JsonProperty("Year")

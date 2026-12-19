@@ -19,6 +19,11 @@ constructor(
     @JsonProperty("edition")
     val edition: String? = null,
     /**
+     * Public URL of the library, used for share links.
+     */
+    @JsonProperty("siteUrl")
+    val siteUrl: String? = null,
+    /**
      * What the session may do, by resource ("photos", "albums", "people", …)
      * and then by permission ("view", "update", "delete", "full_access", …).
      */
