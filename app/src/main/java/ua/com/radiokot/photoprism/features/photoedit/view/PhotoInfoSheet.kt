@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
@@ -188,6 +189,7 @@ class PhotoInfoSheet : BottomSheetDialogFragment() {
                         getString(R.string.photo_info_dimensions, file.width, file.height)
                     else
                         null,
+                    file.durationSeconds?.let(DateUtils::formatElapsedTime),
                     file.size?.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) },
                     file.type?.uppercase(Locale.getDefault()),
                     info.originalName
