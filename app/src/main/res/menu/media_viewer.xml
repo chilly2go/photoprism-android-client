@@ -66,6 +66,13 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/set_as_album_cover"
+        android:icon="@drawable/ic_image"
+        android:title="@string/album_manage_set_as_cover"
+        app:iconTint="?colorOnSurfaceVariant"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/archive"
         android:icon="@drawable/ic_archive"
         android:title="@string/archive_action"

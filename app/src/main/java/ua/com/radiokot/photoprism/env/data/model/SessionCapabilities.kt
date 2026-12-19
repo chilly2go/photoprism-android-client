@@ -23,6 +23,8 @@ constructor(
     val canUpdateAlbums: Boolean,
     @JsonProperty("canCreateAlbums")
     val canCreateAlbums: Boolean,
+    @JsonProperty("canDeleteAlbums")
+    val canDeleteAlbums: Boolean,
     @JsonProperty("canUpload")
     val canUpload: Boolean,
     @JsonProperty("canEditPhotos")
@@ -65,6 +67,7 @@ constructor(
             canDelete = true,
             canUpdateAlbums = true,
             canCreateAlbums = true,
+            canDeleteAlbums = false,
             canUpload = true,
             canEditPhotos = false,
             canEditLabels = false,
@@ -110,6 +113,7 @@ constructor(
                 canDelete = canDeletePhotos && feature("delete"),
                 canUpdateAlbums = allows("albums", "update"),
                 canCreateAlbums = allows("albums", "create"),
+                canDeleteAlbums = allows("albums", "delete"),
                 canUpload = (allows("files", "upload") || allows("files", "manage"))
                         && feature("upload")
                         && feature("import"),
@@ -119,7 +123,10 @@ constructor(
                 canSeePeople = canSeePeople,
                 canEditPeople = canEditPeople,
                 canEditFaces = canEditPeople && allows("files", "update"),
-                canShareAlbums = allows("albums", "share") && feature("share"),
+                // Making the link itself is a shares permission, admins only.
+                canShareAlbums = allows("albums", "share")
+                        && allows("shares", "create")
+                        && feature("share"),
                 isFromLibrary = true,
             )
         }

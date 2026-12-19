@@ -61,6 +61,7 @@ import ua.com.radiokot.photoprism.extension.setBetter
 import ua.com.radiokot.photoprism.extension.setThrottleOnClickListener
 import ua.com.radiokot.photoprism.extension.showOverflowItemIcons
 import ua.com.radiokot.photoprism.extension.subscribe
+import ua.com.radiokot.photoprism.features.albums.view.AlbumManageView
 import ua.com.radiokot.photoprism.features.albums.view.DestinationAlbumSelectionActivity
 import ua.com.radiokot.photoprism.features.gallery.data.model.GalleryMedia
 import ua.com.radiokot.photoprism.features.gallery.data.model.LatLngPair
@@ -118,6 +119,13 @@ class MediaViewerActivity : BaseActivity() {
         )
     }
     private val fileReturnIntentCreator: FileReturnIntentCreator by inject()
+    private val albumManageView: AlbumManageView by lazy {
+        AlbumManageView(
+            activity = this,
+            snackbarView = view.snackbarArea,
+            sessionScope = scope,
+        )
+    }
     private val sessionCapabilitiesRepository: SessionCapabilitiesRepository? by lazy {
         scope.getOrNull()
     }
@@ -601,6 +609,9 @@ class MediaViewerActivity : BaseActivity() {
         menu.findItem(R.id.remove_from_album).isVisible =
             viewModel.areActionsEnabled && viewModel.canRemoveFromAlbum
                     && capabilities.canUpdateAlbums
+        menu.findItem(R.id.set_as_album_cover).isVisible =
+            viewModel.areActionsEnabled && viewModel.canRemoveFromAlbum
+                    && capabilities.canUpdateAlbums
         val isArchive = viewModel.scope == SimpleGalleryMediaRepository.Params.Scope.ARCHIVED
         val isReview = viewModel.scope == SimpleGalleryMediaRepository.Params.Scope.REVIEW
         menu.findItem(R.id.approve).isVisible =
@@ -686,6 +697,13 @@ class MediaViewerActivity : BaseActivity() {
 
         R.id.remove_from_album -> {
             viewModel.onRemoveFromAlbumClicked(
+                position = view.viewPager.currentItem
+            )
+            true
+        }
+
+        R.id.set_as_album_cover -> {
+            viewModel.onSetAsAlbumCoverClicked(
                 position = view.viewPager.currentItem
             )
             true
@@ -1052,6 +1070,12 @@ class MediaViewerActivity : BaseActivity() {
 
                 GalleryMediaViewerViewModel.Event.TogglePeople ->
                     photoPeopleOverlay.toggle()
+
+                is GalleryMediaViewerViewModel.Event.SetAlbumCover ->
+                    albumManageView.setCover(
+                        albumUid = event.albumUid,
+                        fileHash = event.fileHash,
+                    )
 
                 is GalleryMediaViewerViewModel.Event.OpenPhotoInfo ->
                     PhotoInfoSheet.newInstance(event.photoUid)

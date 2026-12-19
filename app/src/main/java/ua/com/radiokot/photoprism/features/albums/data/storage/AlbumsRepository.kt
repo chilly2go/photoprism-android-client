@@ -5,6 +5,7 @@ import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.kotlin.toCompletable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import ua.com.radiokot.photoprism.api.albums.model.PhotoPrismAlbumCreation
+import ua.com.radiokot.photoprism.api.albums.model.PhotoPrismAlbumUpdate
 import ua.com.radiokot.photoprism.api.albums.service.PhotoPrismAlbumsService
 import ua.com.radiokot.photoprism.api.photos.model.PhotoPrismBatchPhotoUids
 import ua.com.radiokot.photoprism.base.data.model.DataPage
@@ -106,6 +107,61 @@ class AlbumsRepository(
         // but unfortunately it is not updated instantly.
         invalidate()
     }.toCompletable().subscribeOn(Schedulers.io())
+
+    /**
+     * Changes the album and puts the changed one in the list.
+     */
+    fun updateAlbum(
+        albumUid: String,
+        update: PhotoPrismAlbumUpdate,
+    ): Single<Album> = {
+        photoPrismAlbumsService.updateAlbum(
+            albumUid = albumUid,
+            update = update,
+        )
+            .let(::Album)
+            .also(::replaceLoaded)
+    }.toSingle().subscribeOn(Schedulers.io())
+
+    fun setFavorite(
+        albumUid: String,
+        isFavorite: Boolean,
+    ): Completable = {
+        if (isFavorite) {
+            photoPrismAlbumsService.likeAlbum(albumUid)
+        } else {
+            photoPrismAlbumsService.dislikeAlbum(albumUid)
+        }
+
+        getLoadedAlbum(albumUid)
+            ?.copy(isFavorite = isFavorite)
+            ?.also(::replaceLoaded)
+        Unit
+    }.toCompletable().subscribeOn(Schedulers.io())
+
+    /**
+     * Deletes the album only, its photos stay in the library.
+     */
+    fun deleteAlbum(
+        albumUid: String,
+    ): Completable = {
+        photoPrismAlbumsService.deleteAlbum(albumUid)
+
+        synchronized(this) {
+            if (mutableItemsList.removeAll { it.uid == albumUid }) {
+                broadcast()
+            }
+        }
+        Unit
+    }.toCompletable().subscribeOn(Schedulers.io())
+
+    private fun replaceLoaded(album: Album) = synchronized(this) {
+        val index = mutableItemsList.indexOfFirst { it.uid == album.uid }
+        if (index >= 0) {
+            mutableItemsList[index] = album
+            broadcast()
+        }
+    }
 
     class Factory(
         private val photoPrismAlbumsService: PhotoPrismAlbumsService,

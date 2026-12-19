@@ -1,9 +1,12 @@
 package ua.com.radiokot.photoprism.features.albums
 
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import retrofit2.Retrofit
+import ua.com.radiokot.photoprism.api.config.service.PhotoPrismClientConfigService
 import ua.com.radiokot.photoprism.di.APP_NO_BACKUP_PREFERENCES
 import ua.com.radiokot.photoprism.env.data.model.EnvSession
 import ua.com.radiokot.photoprism.features.albums.data.model.Album
@@ -11,6 +14,9 @@ import ua.com.radiokot.photoprism.features.albums.data.model.DestinationAlbum
 import ua.com.radiokot.photoprism.features.albums.data.storage.AlbumsPreferences
 import ua.com.radiokot.photoprism.features.albums.data.storage.AlbumsPreferencesOnPrefs
 import ua.com.radiokot.photoprism.features.albums.data.storage.AlbumsRepository
+import ua.com.radiokot.photoprism.features.albums.logic.DeleteAlbumUseCase
+import ua.com.radiokot.photoprism.features.albums.logic.ShareAlbumUseCase
+import ua.com.radiokot.photoprism.features.albums.logic.UpdateAlbumUseCase
 import ua.com.radiokot.photoprism.features.albums.view.model.AlbumSort
 import ua.com.radiokot.photoprism.features.albums.view.model.AlbumsViewModel
 import ua.com.radiokot.photoprism.features.albums.view.model.DestinationAlbumSelectionViewModel
@@ -46,6 +52,19 @@ val albumsFeatureModule = module {
         factory {
             get<AlbumsRepository.Factory>().albums
         } bind AlbumsRepository::class
+
+        factoryOf(::UpdateAlbumUseCase)
+        factoryOf(::DeleteAlbumUseCase)
+
+        factory {
+            ShareAlbumUseCase(
+                albumsService = get(),
+                // Unlike the factory, follows the session renewal.
+                configService = get<Retrofit>()
+                    .create(PhotoPrismClientConfigService::class.java),
+                rootUrl = get<EnvSession>().envConnectionParams.rootUrl,
+            )
+        } bind ShareAlbumUseCase::class
 
         viewModel {
             AlbumsViewModel(

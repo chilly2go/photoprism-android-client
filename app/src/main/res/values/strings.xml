@@ -608,4 +608,26 @@
     <string name="photo_edit_discard_title">Discard the changes?</string>
     <string name="photo_edit_discard">Discard</string>
     <string name="photo_edit_keep_editing">Keep editing</string>
+    <string name="album_manage_edit">Edit</string>
+    <string name="album_manage_title_hint">Title</string>
+    <string name="album_manage_description_hint">Description</string>
+    <string name="album_manage_title_required">Enter a title</string>
+    <string name="album_manage_saved">Album saved</string>
+    <string name="album_manage_delete">Delete album</string>
+    <string name="album_manage_delete_title">Delete \"%1$s\"?</string>
+    <string name="album_manage_delete_message">Only the album is deleted. Its photos stay in the library.</string>
+    <string name="album_manage_deleted">Album deleted</string>
+    <string name="album_manage_not_allowed">Not allowed for this account</string>
+    <string name="album_manage_failed">Failed, try again</string>
+    <string name="album_manage_share">Share link</string>
+    <string name="album_manage_share_title">Share link</string>
+    <string name="album_manage_share_message">Anyone with this link can see the album:\n\n%1$s</string>
+    <string name="album_manage_share_send">Share</string>
+    <string name="album_manage_share_close">Close</string>
+    <string name="album_manage_share_delete">Delete link</string>
+    <string name="album_manage_share_delete_title">Delete the link?</string>
+    <string name="album_manage_share_delete_message">The link will stop working for everyone who got it.</string>
+    <string name="album_manage_share_deleted">Link deleted</string>
+    <string name="album_manage_set_as_cover">Set as album cover</string>
+    <string name="album_manage_cover_set">Album cover set</string>
 </resources>
