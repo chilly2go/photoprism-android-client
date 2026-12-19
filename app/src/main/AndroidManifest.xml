@@ -282,6 +282,12 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".features.photoedit.view.PhotoEditActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".features.labels.view.LabelsActivity"
             android:exported="false"
             android:resizeableActivity="true"
