@@ -21,6 +21,13 @@
         app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/photo_info"
+        android:icon="@drawable/ic_info"
+        android:title="@string/photo_info"
+        app:iconTint="?colorOnSurfaceVariant"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/approve"
         android:icon="@drawable/ic_approve"
         android:title="@string/approve_action"

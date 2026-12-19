@@ -532,6 +532,18 @@ class GalleryMediaViewerViewModel(
         eventsSubject.onNext(Event.TogglePeople)
     }
 
+    fun onInfoClicked(position: Int) {
+        val item = galleryMediaRepository.itemsList.getOrNull(position)
+            ?: return
+
+        log.debug {
+            "onInfoClicked(): opening_info:" +
+                    "\nitem=$item"
+        }
+
+        eventsSubject.onNext(Event.OpenPhotoInfo(photoUid = item.uid))
+    }
+
     fun onPageClicked() {
         log.debug { "onPageClicked(): toggling_full_screen" }
 
@@ -761,6 +773,7 @@ class GalleryMediaViewerViewModel(
 
         object Finish : Event
         object TogglePeople : Event
+        class OpenPhotoInfo(val photoUid: String) : Event
 
         /**
          * Show a dismissible floating error.
